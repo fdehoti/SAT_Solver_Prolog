@@ -33,17 +33,11 @@ unit_clause(Formula, Lit) :-
     member([Lit], Formula).
 
 pure_literal(Formula, Lit) :-
-    findall(
-        L,
-        (
-            member(C, Formula),
-            member(L, C)
-        ),
-        Literals
-    ),
-    member(Lit, Literals),
+    findall(L, (member(C, Formula), member(L, C)), Lits),
+    sort(Lits, Sorted),
+    member(Lit, Sorted),
     negate_literal(Lit, NegLit),
-    \+ member(NegLit, Literals).
+    \+ member(NegLit, Sorted).
 
 choose_literal([Clause|_], Lit) :-
     member(Lit, Clause), !.
