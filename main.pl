@@ -1,8 +1,11 @@
+:- op(500, fy, ~).
+:- op(600, xfy, or).
+:- op(700, xfy, and).
+
 dpll([], Assignment, Assignment).
 
 dpll(Formula, _, _) :-
-    member([], Formula),
-    !,
+    member([], Formula), !,
     fail.
 
 dpll(Formula, Assignment, Result) :-
@@ -27,7 +30,35 @@ dpll(Formula, Assignment, Result) :-
     ).
 
 sat(Formula, Assignment) :-
-    dpll(Formula, [], Assignment).
+    to_cnf(Formula, CNF),
+    dpll(CNF, [], Assignment).
+
+to_cnf(A and B, CNF) :-
+    to_cnf(A, C1),
+    to_cnf(B, C2),
+    append(C1, C2, CNF).
+
+to_cnf(A or B, [Clause]) :-
+    or_flatten(A, L1),
+    or_flatten(B, L2),
+    append(L1, L2, Clause).
+
+to_cnf(~X, [[neg(X)]]) :-
+    atom(X).
+
+to_cnf(X, [[X]]) :-
+    atom(X).
+
+or_flatten(A or B, Lits) :-
+    or_flatten(A, L1),
+    or_flatten(B, L2),
+    append(L1, L2, Lits).
+
+or_flatten(~X, [neg(X)]) :-
+    atom(X).
+
+or_flatten(X, [X]) :-
+    atom(X).
 
 unit_clause(Formula, Lit) :-
     member([Lit], Formula).
